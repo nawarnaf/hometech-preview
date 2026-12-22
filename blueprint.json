@@ -1,0 +1,77 @@
+{
+  "$schema": "https://playground.wordpress.net/blueprint-schema.json",
+  "landingPage": "/",
+  "steps": [
+    {
+      "step": "mkdir",
+      "path": "/wordpress/wp-content/mu-plugins"
+    },
+    {
+      "step": "writeFile",
+      "path": "/wordpress/wp-content/mu-plugins/ht-dev-mail.php",
+      "data": "<?php\n// Local development only: Playground cannot send mail. Log it instead of failing.\nadd_filter('pre_wp_mail', function ($r, $a) { $log = get_option('ht_dev_mail', []); $log[] = ['to' => $a['to'], 'subject' => $a['subject'], 'at' => time()]; update_option('ht_dev_mail', array_slice($log, -20), false); return true; }, 10, 2);\n"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "wordpress.org/plugins",
+        "slug": "woocommerce"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteLanguage",
+      "language": "ar"
+    },
+    {
+      "step": "installPlugin",
+      "pluginData": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/nawarnaf/hometech-preview/main/ht-store.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "installTheme",
+      "themeData": {
+        "resource": "url",
+        "url": "https://raw.githubusercontent.com/nawarnaf/hometech-preview/main/hometech.zip"
+      },
+      "options": {
+        "activate": true
+      }
+    },
+    {
+      "step": "setSiteOptions",
+      "options": {
+        "timezone_string": "Asia/Damascus",
+        "permalink_structure": "/%postname%/",
+        "blogname": "بيت التكنولوجيا",
+        "woocommerce_onboarding_profile": {
+          "skipped": true
+        },
+        "woocommerce_coming_soon": "no"
+      }
+    },
+    {
+      "step": "runPHP",
+      "code": "<?php require '/wordpress/wp-load.php'; HT_Setup::run(); HT_Setup::import_products(HT_STORE_DIR . 'seed/products-kaspersky.json', HT_STORE_DIR . 'seed/images'); if (!HT_Rate::get()) { HT_Rate::save(120.0, 100, 1); }"
+    },
+    {
+      "step": "login",
+      "username": "admin",
+      "password": "password"
+    }
+  ],
+  "preferredVersions": {
+    "php": "8.1",
+    "wp": "latest"
+  },
+  "features": {
+    "networking": true
+  }
+}
